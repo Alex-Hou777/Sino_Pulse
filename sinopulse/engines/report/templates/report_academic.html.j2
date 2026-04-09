@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 22mm 18mm 20mm 18mm;
+      @bottom-center {
+        content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+        font-size: 10px;
+        color: #444;
+      }
+    }
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #0f766e;
+      --toc-bg: #ecfeff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+    .page {
+      max-width: 980px;
+      margin: 24px auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px 34px;
+    }
+    h1, h2, h3 { margin: 0.8em 0 0.45em; line-height: 1.35; }
+    h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.2px; }
+    h2 { font-size: 24px; font-weight: 700; border-left: 5px solid var(--accent); padding-left: 10px; }
+    h3 { font-size: 19px; font-weight: 600; }
+    p { margin: 0.55em 0; }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .toc {
+      margin: 22px 0;
+      border: 1px solid #a5f3fc;
+      background: var(--toc-bg);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .toc h2 { border-left: none; padding-left: 0; margin-top: 0; font-size: 20px; }
+    .toc ol { margin: 10px 0 0 20px; padding: 0; }
+    .toc a { color: #155e75; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .abstract {
+      border-left: 4px solid #64748b;
+      background: #f8fafc;
+      padding: 14px 16px;
+      margin: 20px 0 28px;
+      border-radius: 6px;
+    }
+    section.report-section { margin: 26px 0 30px; }
+    section.report-section ul, section.report-section ol { margin-left: 22px; }
+    section.report-section blockquote {
+      margin: 0.8em 0;
+      border-left: 4px solid #cbd5e1;
+      padding: 0.3em 0.9em;
+      color: #334155;
+      background: #f8fafc;
+    }
+    code {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      overflow-x: auto;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin: 16px 0 26px;
+    }
+    .chart-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fcfcfd;
+    }
+    .appendix {
+      margin-top: 26px;
+      border-top: 1px dashed var(--line);
+      padding-top: 14px;
+    }
+    .appendix table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .appendix th, .appendix td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .references li { margin-bottom: 8px; }
+    @media (max-width: 768px) {
+      .page { margin: 0; border-radius: 0; border: none; padding: 16px; }
+      h1 { font-size: 28px; }
+      h2 { font-size: 21px; }
+      h3 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header>
+      <h1>{{ title }}</h1>
+      <div class="meta">事件 ID：{{ event_id }} | 生成时间：{{ generated_at }}</div>
+    </header>
+
+    <section class="abstract">
+      <h2>摘要</h2>
+      {{ abstract_html | safe }}
+    </section>
+
+    <nav class="toc">
+      <h2>目录</h2>
+      <ol>
+        {% for item in toc_items %}
+        <li><a href="#{{ item.anchor }}">{{ item.title }}</a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    {% if has_plotly %}
+    <section class="charts">
+      <h2>数据图表</h2>
+      <div class="chart-grid">
+        <div class="chart-card"><div id="chart-sentiment"></div></div>
+        <div class="chart-card"><div id="chart-platform"></div></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% for section in sections %}
+    <section class="report-section" id="{{ section.anchor }}">
+      <h2>{{ section.title }}</h2>
+      {{ section.html | safe }}
+    </section>
+    {% endfor %}
+
+    {% if citations %}
+    <section class="report-section references" id="references">
+      <h2>参考文献</h2>
+      <ol>
+        {% for line in citations %}
+        <li>{{ line }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    <section class="appendix">
+      <h2>附录：技术说明</h2>
+      <table>
+        <thead><tr><th>键</th><th>值</th></tr></thead>
+        <tbody>
+          {% for item in metadata_items %}
+          <tr><td>{{ item.key }}</td><td>{{ item.value }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </article>
+
+  {% if has_plotly %}
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    (function() {
+      const payload = {{ plotly_payload_json | safe }};
+      if (!payload || typeof Plotly === "undefined") return;
+      if (payload.sentiment && payload.sentiment.labels && payload.sentiment.values) {
+        Plotly.newPlot("chart-sentiment", [{
+          type: "pie",
+          labels: payload.sentiment.labels,
+          values: payload.sentiment.values,
+          hole: 0.45
+        }], {
+          title: "情感分布",
+          margin: {t: 46, l: 20, r: 20, b: 20}
+        }, {displayModeBar: false, responsive: true});
+      }
+      if (payload.platform && payload.platform.platforms && payload.platform.counts) {
+        Plotly.newPlot("chart-platform", [{
+          type: "bar",
+          x: payload.platform.platforms,
+          y: payload.platform.counts
+        }], {
+          title: "平台样本量",
+          margin: {t: 46, l: 40, r: 20, b: 40}
+        }, {displayModeBar: false, responsive: true});
+      }
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>
